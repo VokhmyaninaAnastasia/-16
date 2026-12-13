@@ -1,7 +1,7 @@
-﻿//*************************************************************************************
+//*************************************************************************************
 //*Практическая работа №16                                                            *
 //* Выполнила: Вохмянина А.Р., группа 2-ИСП                                           *
-//* Задание: Разработка класса: объявление, создания экхемпляров класса               *
+//* Задание: Разработка класса: объявление, создания экземпляров класса               *
 //*************************************************************************************
 using System;
 
@@ -13,7 +13,7 @@ namespace работа_16
         public string FileName { get; set; }
         public double FileSize { get; set; }
         public int ThreatLevel { get; set; }
-        // Конструктор
+        // Конструктор по умолчанию
         public MaliciousFile()
         {
             FileName = " ";
@@ -27,14 +27,17 @@ namespace работа_16
             FileName = Console.ReadLine();
             if (String.IsNullOrWhiteSpace(FileName))
                 throw new ArgumentException("Название файла не может быть пустым!");
+
             Console.Write("Введите размер файла (МБ): ");
-            string FileSize = Console.ReadLine();
-            if (String.IsNullOrWhiteSpace(FileSize))
+            string fileSizeInput = Console.ReadLine();
+            if (String.IsNullOrWhiteSpace(fileSizeInput))
                 throw new ArgumentException("Размер файла не может быть пустым!");
-            if (!Double.TryParse(FileSize, out double fileSize))
+            if (!Double.TryParse(fileSizeInput, out double fileSize))
                 throw new FormatException("Размер должен быть числом!");
             if (fileSize <= 0)
                 throw new ArgumentOutOfRangeException("Размер должен быть больше нуля!");
+            FileSize = fileSize; // ИСПРАВЛЕНО: записываем в свойство класса
+
             Console.Write("Введите уровень опасности (1-5): ");
             string level = Console.ReadLine();
             if (String.IsNullOrWhiteSpace(level))
@@ -48,9 +51,11 @@ namespace работа_16
         // Метод вывода информации
         public void Output()
         {
-            Console.WriteLine("\nИнформация о вредоносном файле:");
-            Console.WriteLine("Название: " + FileName);
-            Console.WriteLine("Размер: " + FileSize + " МБ");
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine("\n--- Информация о вредоносном файле ---");
+            Console.ResetColor();
+            Console.WriteLine("Название:          " + FileName);
+            Console.WriteLine("Размер:            " + FileSize + " МБ");
             Console.WriteLine("Уровень опасности: " + ThreatLevel);
         }
         // Единственный расчетный метод
@@ -59,31 +64,65 @@ namespace работа_16
             return FileSize * ThreatLevel;
         }
     }
+
     class Program
     {
-        // Обработка ошибок
+        // Отдельная функция обработки ошибок (согласно заданию)
         static void HandleError(Exception ex)
         {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("\nОшибка: " + ex.Message);
+            Console.WriteLine("\n[ОШИБКА]: " + ex.Message);
             Console.ResetColor();
+        }
+        // Вспомогательный метод: запрос на повтор
+        static string AskToRepeat()
+        {
+            string answer = "";
+            while (true)
+            {
+                Console.Write("\nПовторить программу? (да/нет): ");
+                answer = Console.ReadLine();
+
+                if (string.IsNullOrWhiteSpace(answer))
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Ошибка! Введите 'да' или 'нет'.");
+                    Console.ResetColor();
+                    continue;
+                }
+
+                if (String.Equals(answer, "да", StringComparison.OrdinalIgnoreCase) || String.Equals(answer, "нет", StringComparison.OrdinalIgnoreCase))
+                {
+                    return answer;
+                }
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("Ошибка! Введите 'да' или 'нет'.");
+                Console.ResetColor();
+            }
         }
         static void Main(string[] args)
         {
-                Console.Clear();
-                Console.BackgroundColor = ConsoleColor.Black;
-                Console.ForegroundColor = ConsoleColor.White;
-                Console.Title = "Практическая работа №16";
+            Console.Clear();
+            Console.BackgroundColor = ConsoleColor.Black;
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.Title = "Практическая работа №16";
+
             string answer = "да";
-            while (answer.ToLower() == "да")
+            while (string.Equals(answer, "да", StringComparison.OrdinalIgnoreCase))
             {
                 try
                 {
-                    Console.WriteLine("--ВРЕДОНОСНЫЙ ФАЙЛ--");
+                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Console.WriteLine("=== ВРЕДОНОСНЫЙ ФАЙЛ ===");
+                    Console.ResetColor();
+
                     MaliciousFile file = new MaliciousFile();
                     file.Input();
                     file.Output();
+
+                    Console.ForegroundColor = ConsoleColor.Green;
                     Console.WriteLine("\nУсловный индекс опасности: " + file.CalculateRisk());
+                    Console.ResetColor();
                 }
                 catch (FormatException fex)
                 {
@@ -101,19 +140,7 @@ namespace работа_16
                 {
                     HandleError(ex);
                 }
-
-                Console.Write("\nПовторить программу? (да/нет): ");
-                answer = Console.ReadLine();
-                while (string.IsNullOrWhiteSpace(answer) ||
-                       (answer.ToLower() != "да" &&
-                        answer.ToLower() != "нет"))
-                {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine("Ошибка! Введите да или нет.");
-                    Console.ResetColor();
-                    Console.Write("Повторить программу? (да/нет): ");
-                    answer = Console.ReadLine();
-                }
+                answer = AskToRepeat();
             }
             Console.ReadKey();
         }
