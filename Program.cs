@@ -54,8 +54,8 @@ namespace работа_16
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine("\n--- Информация о вредоносном файле ---");
             Console.ResetColor();
-            Console.WriteLine("Название:          " + FileName);
-            Console.WriteLine("Размер:            " + FileSize + " МБ");
+            Console.WriteLine("Название: " + FileName);
+            Console.WriteLine("Размер: " + FileSize + " МБ");
             Console.WriteLine("Уровень опасности: " + ThreatLevel);
         }
         // Единственный расчетный метод
