@@ -13,6 +13,7 @@ namespace работа_16
         public string FileName { get; set; }
         public double FileSize { get; set; }
         public int ThreatLevel { get; set; }
+
         // Конструктор по умолчанию
         public MaliciousFile()
         {
@@ -20,35 +21,80 @@ namespace работа_16
             FileSize = 0;
             ThreatLevel = 0;
         }
-        // Метод ввода данных
         public void Input()
         {
-            Console.Write("Введите название файла: ");
-            FileName = Console.ReadLine();
-            if (String.IsNullOrWhiteSpace(FileName))
-                throw new ArgumentException("Название файла не может быть пустым!");
+            while (true)
+            {
+                Console.Write("Введите название файла: ");
+                string fileName = Console.ReadLine();
+                if (!String.IsNullOrWhiteSpace(fileName))
+                {
+                    FileName = fileName;
+                    break;
+                }
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("Ошибка: Название файла не может быть пустым! Попробуйте снова.");
+                Console.ResetColor();
+            }
 
-            Console.Write("Введите размер файла (МБ): ");
-            string fileSizeInput = Console.ReadLine();
-            if (String.IsNullOrWhiteSpace(fileSizeInput))
-                throw new ArgumentException("Размер файла не может быть пустым!");
-            if (!Double.TryParse(fileSizeInput, out double fileSize))
-                throw new FormatException("Размер должен быть числом!");
-            if (fileSize <= 0)
-                throw new ArgumentOutOfRangeException("Размер должен быть больше нуля!");
-            FileSize = fileSize; // ИСПРАВЛЕНО: записываем в свойство класса
+            while (true)
+            {
+                Console.Write("Введите размер файла (МБ): ");
+                string fileSizeInput = Console.ReadLine();
+                if (String.IsNullOrWhiteSpace(fileSizeInput))
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Ошибка: Размер файла не может быть пустым! Попробуйте снова.");
+                    Console.ResetColor();
+                    continue;
+                }
+                if (!Double.TryParse(fileSizeInput, out double fileSize))
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Ошибка: Размер должен быть числом! Попробуйте снова.");
+                    Console.ResetColor();
+                    continue;
+                }
+                if (fileSize <= 0)
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Ошибка: Размер должен быть больше нуля! Попробуйте снова.");
+                    Console.ResetColor();
+                    continue;
+                }
+                FileSize = fileSize;
+                break;
+            }
 
-            Console.Write("Введите уровень опасности (1-5): ");
-            string level = Console.ReadLine();
-            if (String.IsNullOrWhiteSpace(level))
-                throw new ArgumentException("Уровень опасности не может быть пустым!");
-            if (!Int32.TryParse(level, out int threatLevel))
-                throw new FormatException("Уровень опасности должен быть целым числом!");
-            if (threatLevel < 1 || threatLevel > 5)
-                throw new ArgumentOutOfRangeException("Уровень опасности должен быть от 1 до 5!");
-            ThreatLevel = threatLevel;
+            while (true)
+            {
+                Console.Write("Введите уровень опасности (1-5): ");
+                string level = Console.ReadLine();
+                if (String.IsNullOrWhiteSpace(level))
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Ошибка: Уровень опасности не может быть пустым! Попробуйте снова.");
+                    Console.ResetColor();
+                    continue;
+                }
+                if (!Int32.TryParse(level, out int threatLevel))
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Ошибка: Уровень опасности должен быть целым числом! Попробуйте снова.");
+                    Console.ResetColor();
+                    continue;
+                }
+                if (threatLevel < 1 || threatLevel > 5)
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Ошибка: Уровень опасности должен быть от 1 до 5! Попробуйте снова.");
+                    Console.ResetColor();
+                    continue;
+                }
+                ThreatLevel = threatLevel;
+                break;
+            }
         }
-        // Метод вывода информации
         public void Output()
         {
             Console.ForegroundColor = ConsoleColor.Cyan;
@@ -58,63 +104,40 @@ namespace работа_16
             Console.WriteLine("Размер: " + FileSize + " МБ");
             Console.WriteLine("Уровень опасности: " + ThreatLevel);
         }
-        // Единственный расчетный метод
+
+        // расчетный метод условного индекса опасности файла
         public double CalculateRisk()
         {
             return FileSize * ThreatLevel;
         }
     }
-
     class Program
     {
-        // Отдельная функция обработки ошибок (согласно заданию)
         static void HandleError(Exception ex)
         {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("\n[ОШИБКА]: " + ex.Message);
-            Console.ResetColor();
+            Console.ForegroundColor = ConsoleColor.DarkRed;
+            Console.WriteLine("Ошибка: " + ex.Message);
+            Console.ForegroundColor = ConsoleColor.White;
         }
-        // Вспомогательный метод: запрос на повтор
-        static string AskToRepeat()
-        {
-            string answer = "";
-            while (true)
-            {
-                Console.Write("\nПовторить программу? (да/нет): ");
-                answer = Console.ReadLine();
 
-                if (string.IsNullOrWhiteSpace(answer))
-                {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine("Ошибка! Введите 'да' или 'нет'.");
-                    Console.ResetColor();
-                    continue;
-                }
-
-                if (String.Equals(answer, "да", StringComparison.OrdinalIgnoreCase) || String.Equals(answer, "нет", StringComparison.OrdinalIgnoreCase))
-                {
-                    return answer;
-                }
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("Ошибка! Введите 'да' или 'нет'.");
-                Console.ResetColor();
-            }
-        }
         static void Main(string[] args)
         {
             Console.Clear();
+            Console.Title = "Практическая работа 16";
             Console.BackgroundColor = ConsoleColor.Black;
             Console.ForegroundColor = ConsoleColor.White;
-            Console.Title = "Практическая работа №16";
 
-            string answer = "да";
-            while (string.Equals(answer, "да", StringComparison.OrdinalIgnoreCase))
+            Console.WriteLine("---Программа вредоносный файл---");
+            Console.WriteLine("Здравствуйте!");
+
+            bool repeat = true;
+            try
             {
-                try
+                do
                 {
-                    Console.ForegroundColor = ConsoleColor.Yellow;
-                    Console.WriteLine("=== ВРЕДОНОСНЫЙ ФАЙЛ ===");
-                    Console.ResetColor();
+                    Console.Clear();
+
+                    Console.WriteLine("---ВРЕДОНОСНЫЙ ФАЙЛ---");
 
                     MaliciousFile file = new MaliciousFile();
                     file.Input();
@@ -123,24 +146,20 @@ namespace работа_16
                     Console.ForegroundColor = ConsoleColor.Green;
                     Console.WriteLine("\nУсловный индекс опасности: " + file.CalculateRisk());
                     Console.ResetColor();
-                }
-                catch (FormatException fex)
-                {
-                    HandleError(fex);
-                }
-                catch (ArgumentOutOfRangeException aoorex)
-                {
-                    HandleError(aoorex);
-                }
-                catch (ArgumentException aex)
-                {
-                    HandleError(aex);
-                }
-                catch (Exception ex)
-                {
-                    HandleError(ex);
-                }
-                answer = AskToRepeat();
+
+                    Console.Write("\nВведите любой символ для продолжения (Enter - выход): ");
+                    string answer = Console.ReadLine();
+                    repeat = !String.IsNullOrEmpty(answer);
+
+                } while (repeat);
+            }
+            catch (ArgumentException aex)
+            {
+                HandleError(aex);
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex);
             }
             Console.ReadKey();
         }
