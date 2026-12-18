@@ -142,9 +142,11 @@ namespace работа_16
                     MaliciousFile file = new MaliciousFile();
                     file.Input();
                     file.Output();
-
                     Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine("\nУсловный индекс опасности: " + file.CalculateRisk());
+                    Console.WriteLine("\n---Вредность файла ---");
+                    Console.WriteLine("Название файла: " + file.FileName);
+                    Console.WriteLine("Размер файла: " + file.FileSize + " МБ");
+                    Console.WriteLine("Условный индекс опасности: " + file.CalculateRisk());
                     Console.ResetColor();
 
                     Console.Write("\nВведите любой символ для продолжения (Enter - выход): ");
